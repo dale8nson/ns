@@ -182,8 +182,8 @@ void create_api_route(vector<string> args) {
     if(in("-i", args)) {
       for(size_t i{0}; i < args.size(); i++) {
         if(args[i] == "-i") {
-          if(args[i + 3] == "default") { default_imports[args[i + 2]] = args[i + 1]; i += 3;}
-          else {import_map[args[i + 2]].push_back(args[i + 1]); i += 2; }
+          if(args[i + 3] == "default") { default_imports[args[i + 2]] = args[i + 1]; i += 3; if(i > args.size()) break;}
+          else {import_map[args[i + 2]].push_back(args[i + 1]); i += 2; if(i > args.size()) break; }
         }
       }
       for(pair<string, vector<string>> imp: import_map ) {
@@ -191,6 +191,8 @@ void create_api_route(vector<string> args) {
         for(size_t i{1}; i < imp.second.size(); i++) route << ", " << imp.second[i];
         route << " } from \"" << imp.first << "\"\n";
       }
+      
+      
       for(pair<string, string> imp: default_imports) route << "import " << imp.second << " from \"" << imp.first << "\"\n";
     }
     route << "\n";
@@ -330,11 +332,6 @@ void add_redux(string cwd) {
 
 void scaffold(string cwd, vector<string> args) {
 
-  fs::path components_path{cwd + "/components"};
-  fs::directory_entry components_folder{components_path};
-  if (!fs::exists(components_path))
-    fs::create_directory(components_path);
-
   string project_name{};
   if (in("new", args)) {
     project_name = {args[index("new", args) + 1]};
@@ -342,6 +339,12 @@ void scaffold(string cwd, vector<string> args) {
     std::filesystem::current_path(cwd + "/" + project_name);
     cwd = fs::current_path();
   }
+  
+  fs::path components_path{cwd + "/components"};
+  fs::directory_entry components_folder{components_path};
+  if (!fs::exists(components_path))
+  fs::create_directory(components_path);
+
 
   ostringstream installs{};
   installs.unsetf(ios_base::skipws);
